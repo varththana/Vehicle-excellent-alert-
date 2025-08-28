@@ -1,0 +1,34 @@
+#include <SoftwareSerial.h>
+SoftwareSerial gsm(3, 4); // RX, TX
+
+int vibrationPin = 2;
+int vibrationState = 0;
+
+void setup() {
+  pinMode(vibrationPin, INPUT);
+  gsm.begin(9600);
+  Serial.begin(9600);
+  delay(1000);
+}
+
+void loop() {
+  vibrationState = digitalRead(vibrationPin);
+
+  if (vibrationState == HIGH) { 
+    Serial.println("விபத்து கண்டறியப்பட்டது! SMS & Call அனுப்பப்படுகிறது...");
+
+    // SMS அனுப்ப
+    gsm.println("AT+CMGF=1");  
+    delay(1000);
+    gsm.println("AT+CMGS=\"+947XXXXXXXX\""); // உங்கள் மொபைல் எண்
+    delay(1000);
+    gsm.println("விபத்து நடந்துள்ளது! உடனே தொடர்பு கொள்ளுங்கள்."); 
+    gsm.write(26); // Ctrl+Z
+    delay(5000);
+
+    // Call செய்ய
+    gsm.println("ATD+947XXXXXXXX;"); // உங்கள் மொபைல் எண்
+    delay(20000); // 20 seconds call
+    gsm.println("ATH"); // Call Hang up
+  }
+}
